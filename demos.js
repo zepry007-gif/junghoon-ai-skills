@@ -33,10 +33,11 @@ DEMOS.proposal = { tab: '제안서 준비', title: '제안서 준비 프로세�
     else {
       const bad = this.check(s.text);
       r = `<h4>4~8단계 : 정한 방향으로 만든 초안</h4><dl class="draft"><div><dt>방향</dt><dd>${D.n}</dd></div><div><dt>메시지</dt><dd class="big">${D.msg}</dd></div><div><dt>소재</dt><dd>${D.idea}</dd></div><div><dt>콘티</dt><dd><ol>${D.cut.map(c => `<li>${c}</li>`).join('')}</ol></dd></div><div><dt>목차</dt><dd><ol>${D.toc.map(c => `<li>${c}</li>`).join('')}</ol></dd></div></dl>
-      <h4>장표 원고와 문체 검수</h4><p>문장을 고치면 바로 다시 검사합니다. 끝을 "~입니다"로 바꿔 보세요.</p><textarea id="txt" rows="4" aria-label="장표 원고">${esc(s.text)}</textarea><div id="chk">${bad}</div>`;
+      <h4>장표 원고와 문체 검수</h4><p>문장을 고치면 바로 다시 검사합니다. 끝을 "~입니다"로 바꿔 보세요.</p><textarea id="txt" rows="4" aria-label="장표 원고">${esc(s.text)}</textarea><div id="chk">${bad}</div><h4>장표 미리보기</h4><div id="pv">${this.slide(s.text)}</div>`;
     }
     return frame({ ...this, inName: '입력 : 제안 요청서' }, left, r);
   },
+  slide(t) { const [a, ...b] = t.split('\n'), src = b.join(' ').match(/\(([^)]*)\)\s*$/); return `<div class="deck one" style="--dark:#1b2828;--od:#f0b7a3;--c:#b9543b"><div class="sl talk"><small>1. 고객 분석</small><b>${esc(a)}</b><p>${esc(b.join(' ').replace(/\(([^)]*)\)\s*$/, ''))}</p>${src ? `<q>출처 : ${esc(src[1])}</q>` : ''}<u></u></div></div>`; },
   check(t) {
     const title = t.split('\n')[0], body = t.split('\n').slice(1).join(' ');
     const e = [];
@@ -51,7 +52,7 @@ DEMOS.proposal = { tab: '제안서 준비', title: '제안서 준비 프로세�
   on(e, s) {
     const a = e.target.closest('[data-a],[data-d]');
     if (e.type === 'change' && e.target.dataset.f) { const i = +e.target.dataset.f; e.target.checked ? s.pick.add(i) : s.pick.delete(i); return 'f' + i; }
-    if (e.type === 'input' && e.target.id === 'txt') { s.text = e.target.value; $('#chk').innerHTML = this.check(s.text); return; }
+    if (e.type === 'input' && e.target.id === 'txt') { s.text = e.target.value; $('#chk').innerHTML = this.check(s.text); $('#pv').innerHTML = this.slide(s.text); return; }
     if (e.type !== 'click' || !a || a.disabled) return;
     if (a.dataset.d) { s.dir = +a.dataset.d; const D = this.dirs[s.dir]; s.text = D.main + '\n' + D.body; s.step = 8; return 1; }
     if (a.dataset.a === 'type') s.step = 1;
@@ -177,10 +178,99 @@ DEMOS.invoice = { tab: '인보이스 정산', title: '월 인보이스 정산', 
     return 1;
   } };
 
-const KEYS = Object.keys(DEMOS), ST = {};
-let cur = 'comment';
+/* 입력을 바꾸면 #live 영역만 다시 그리는 데모 공통 처리 */
+const live = (d, s, focus) => { $('#live').innerHTML = d.live(s); if (focus) document.getElementById(focus)?.focus({ preventScroll: true }); };
+const range = (id, label, v, min, max, step, unit) => `<label class="rng" for="${id}"><span>${label}</span><output id="${id}-o">${v}${unit}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" data-u="${unit}"></label>`;
+const showOut = el => { const o = document.getElementById(el.id + '-o'); if (o) o.textContent = el.value + el.dataset.u; };
+
+const eok = m => m >= 1e4 ? `${+(m / 1e4).toFixed(2)}억 원` : `${won(m)}만 원`;
+/* 6. 입찰 공고 선별 */
+DEMOS.bid = { tab: '입찰 공고 선별', title: '입찰 공고 선별', sub: '스킬과 함께 쓰는 영업 파이프라인 도구입니다. 우리 팀 기준을 바꾸면 공고 12건의 판정과 예상 수익이 다시 계산됩니다.',
+  scopes: ['퍼포먼스','브랜드 캠페인','영상 제작','오프라인 행사'],
+  list: [['가 공공기관 온라인 홍보','퍼포먼스',5,12],['나 은행 앱 가입 캠페인','퍼포먼스',12,9],['다 지자체 축제 운영','오프라인 행사',3,15],['라 보험사 다이렉트 광고','퍼포먼스',20,4],['마 협회 홍보 영상','영상 제작',1.5,10],['바 식품 신제품 출시','브랜드 캠페인',8,14],['사 교육 플랫폼 회원 모집','퍼포먼스',2,11],['아 병원 검색 광고','퍼포먼스',0.6,7],['자 관광 해외 홍보','브랜드 캠페인',15,3],['차 재단 기부 캠페인','퍼포먼스',6,18],['카 박람회 부스 운영','오프라인 행사',4,2],['타 가전 온라인몰 광고','퍼포먼스',9,8]],
+  init() { return { sc: new Set([0]), min: 2, day: 7, fee: 10, go: new Set([1]) }; },
+  judge(r, s) { const f = []; if (!s.sc.has(this.scopes.indexOf(r[1]))) f.push('업무 범위 밖'); if (r[2] < s.min) f.push(`예산 ${s.min}억 원 미만`); if (r[3] < s.day) f.push(`준비 기간 ${r[3]}일`); return f; },
+  view(s) { return frame({ ...this, inName: '우리 팀의 선별 기준' }, `<div class="ctl"><fieldset><legend>맡을 수 있는 업무</legend>${this.scopes.map((x, i) => `<label class="ck"><input type="checkbox" id="sc${i}" ${s.sc.has(i) ? 'checked' : ''}>${x}</label>`).join('')}</fieldset>${range('min', '최소 예산', s.min, 0.5, 10, 0.5, '억 원')}${range('day', '최소 준비 기간', s.day, 1, 14, 1, '일')}${range('fee', '대행 수수료율', s.fee, 5, 20, 1, '%')}</div><p class="note">공고와 금액은 모두 샘플입니다.</p>`, `<div id="live">${this.live(s)}</div>`); },
+  live(s) {
+    const L = this.list.map((r, i) => ({ r, i, f: this.judge(r, s) })), G = [L.filter(x => !x.f.length), L.filter(x => x.f.length === 1), L.filter(x => x.f.length > 1)];
+    const rev = x => x.r[2] * 1e4 * s.fee / 100, go = G[0].filter(x => s.go.has(x.i)), sum = a => eok(a.reduce((t, x) => t + rev(x), 0));
+    return `<dl class="nums"><div><dt>적합</dt><dd>${G[0].length}건</dd></div><div><dt>검토</dt><dd>${G[1].length}건</dd></div><div><dt>제외</dt><dd>${G[2].length}건</dd></div><div><dt>참여 결정 ${go.length}건의 예상 수익</dt><dd>${sum(go)}</dd></div></dl>
+    <h4>적합 : 참여할 공고를 골라 주세요</h4>${G[0].length ? `<div class="bids">${G[0].sort((a, b) => a.r[3] - b.r[3]).map(x => `<button id="go${x.i}" data-go="${x.i}" aria-pressed="${s.go.has(x.i)}"><strong>${x.r[0]}</strong><span>예산 ${x.r[2]}억 원, 마감 ${x.r[3]}일 전</span><em>예상 수익 ${eok(rev(x))}</em></button>`).join('')}</div>` : '<p class="bad">기준에 맞는 공고가 없습니다. 기준을 조금 넓혀 보세요.</p>'}
+    ${G[1].length ? `<h4>검토 : 한 가지만 기준에서 벗어남</h4><ul class="plain">${G[1].map(x => `<li><strong>${x.r[0]}</strong><span>${x.f[0]}</span></li>`).join('')}</ul>` : ''}`; },
+  on(e, s) {
+    if (e.type === 'input') { const t = e.target; if (t.id.startsWith('sc')) { const i = +t.id.slice(2); t.checked ? s.sc.add(i) : s.sc.delete(i); } else if (t.type === 'range') { s[t.id] = +t.value; showOut(t); } live(this, s); }
+    const b = e.type === 'click' && e.target.closest('[data-go]'); if (b) { const i = +b.dataset.go; s.go.has(i) ? s.go.delete(i) : s.go.add(i); live(this, s, b.id); }
+  } };
+
+/* 7. 제안서 템플릿 */
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const mix = (h, t, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - p) + parseInt(t.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('');
+DEMOS.deck = { tab: '제안서 템플릿', title: '제안서 템플릿 제작', sub: '광고주 이름과 대표색을 넣으면 장표 4종에 바로 적용됩니다. 글자가 읽히는지도 함께 계산합니다.',
+  preset: ['#0b5bd3','#e8543f','#ffd23f','#1f7a4d','#5b3fa8'],
+  init() { return { c: '#0b5bd3', n: 'A 가전', k: '퍼포먼스마케팅' }; },
+  view(s) { return frame({ ...this, inName: '입력 : 광고주 정보' }, `<div class="ctl"><label class="txt">광고주 이름<input id="n" maxlength="14" value="${esc(s.n)}"></label><label class="txt">제안 업무<input id="k" maxlength="16" value="${esc(s.k)}"></label><label class="txt">대표색<input type="color" id="c" value="${s.c}"></label><div class="sw" role="group" aria-label="대표색 예시">${this.preset.map(p => `<button data-c="${p}" style="background:${p}" aria-label="대표색 ${p}"></button>`).join('')}</div></div>`, `<div id="live">${this.live(s)}</div>`); },
+  live(s) {
+    const L = lum(s.c), w = 1.05 / (L + .05), k = (L + .05) / (lum('#1a1f1f') + .05), fg = w >= 4.5 || w >= k ? '#ffffff' : '#1a1f1f', best = Math.max(fg === '#ffffff' ? w : k, 1);
+    const dark = mix(s.c, '#0c1010', .82), tint = mix(s.c, '#ffffff', .88), onD = mix(s.c, '#ffffff', .55), onW = 1.05 / (L + .05) >= 4.5 ? s.c : mix(s.c, '#000000', .55);
+    const d = new Date(), y = d.getFullYear() + (d.getMonth() >= 9 ? 1 : 0), n = esc(s.n || '광고주'), job = esc(s.k || '마케팅');
+    return `<div class="deck" style="--c:${s.c};--fg:${fg};--dark:${dark};--tint:${tint};--od:${onD};--ow:${onW}">
+    <figure><div class="sl cover"><small>${n}</small><b>${y}년 ${job} 제안서</b><i></i></div><figcaption>표지</figcaption></figure>
+    <figure><div class="sl talk"><small>1. 고객 분석</small><b>상담 신청은 늘었는데<br>계약은 그대로인 이유</b><u></u></div><figcaption>대화형 장표</figcaption></figure>
+    <figure><div class="sl plain-s"><small>2. 매체 운영안</small><b>매체별 역할과 예산 배분</b><div class="tb"><span>매체</span><span>역할</span><span>비중</span><span>검색 광고</span><span>신청 확보</span><span>50%</span><span>피드 광고</span><span>신규 유입</span><span>30%</span><span>영상 광고</span><span>관심 형성</span><span>20%</span></div></div><figcaption>일반형 장표 : 표</figcaption></figure>
+    <figure><div class="sl plain-s"><small>3. 추진 일정</small><b>월별 상담 신청 목표</b><div class="bars">${[38, 52, 70, 100].map((h, i) => `<span style="height:${h}%"><em>${i + 1}월</em></span>`).join('')}</div></div><figcaption>일반형 장표 : 그래프</figcaption></figure></div>
+    <p class="${best >= 4.5 ? 'good' : 'bad'}">대표색 위 글자는 ${fg === '#ffffff' ? '흰색' : '검정색'}으로 적용. 명도 대비 ${best.toFixed(1)}:1${best >= 4.5 ? ', 읽기 기준 4.5:1 충족' : ', 큰 제목에만 사용 권장'}${onW !== s.c ? '. 흰 바탕의 글자는 더 진한 색으로 조정' : ''}</p><p class="note">장표 문구와 수치는 샘플입니다. 실제 스킬은 편집 가능한 PPT 파일로 만듭니다.</p>`; },
+  on(e, s) {
+    if (e.type === 'input') { s[e.target.id] = e.target.value; live(this, s); }
+    const b = e.type === 'click' && e.target.closest('[data-c]'); if (b) { s.c = $('#c').value = b.dataset.c; live(this, s); }
+  } };
+
+/* 8. 카드뉴스 */
+DEMOS.card = { tab: '카드뉴스', title: '카드뉴스 9장 제작', sub: '분석 내용 세 줄을 9장으로 나눕니다. 회사명처럼 밖으로 나가면 안 되는 이름은 카드에서 자동으로 뺍니다.',
+  init() { return { t: '광고 리포트, 이 세 줄부터 보세요', a: ['증감률 옆에 금액 적기', '소재와 전체 성과 나누기', '숫자 다음에 할 일 적기'], b: ['20% 올랐다는 말에는 얼마가 얼마로 바뀌었는지 함께 적습니다', '소재 하나의 성과를 샘플컴퍼니 전체 성과로 쓰지 않습니다', '현황, 이유, 다음 행동 순서로 한 문장씩 적습니다'], ban: '샘플컴퍼니' }; },
+  view(s) { return frame({ ...this, inName: '입력 : 분석 내용' }, `<div class="ctl"><label class="txt">주제<input id="ct" maxlength="30" value="${esc(s.t)}"></label>${s.a.map((x, i) => `<label class="txt">내용 ${i + 1}<input id="ca${i}" maxlength="24" value="${esc(x)}"><textarea id="cb${i}" rows="2" maxlength="70" aria-label="내용 ${i + 1} 설명">${esc(s.b[i])}</textarea></label>`).join('')}<label class="txt">노출하면 안 되는 이름<input id="cx" maxlength="20" value="${esc(s.ban)}"></label></div>`, `<div id="live">${this.live(s)}</div>`); },
+  live(s) {
+    const ban = s.ban.trim(), all = [s.t, ...s.a, ...s.b].join('\n'), n = ban ? all.split(ban).length - 1 : 0;
+    const c = x => esc((ban ? x.split(ban).join('') : x).replace(/\s+/g, ' ').trim() || '내용을 입력해 주세요');
+    const cards = [['k0', '', c(s.t)], ['k1', '오늘 볼 세 가지', `<ol>${s.a.map(x => `<li>${c(x)}</li>`).join('')}</ol>`], ...s.a.flatMap((x, i) => [['k2', `${i + 1}번째`, c(x)], ['k3', '이렇게 해보세요', c(s.b[i])]]), ['k0', '', '저장해 두고<br>다음 업무에 써 보세요']];
+    return `${n ? `<p class="bad">"${esc(ban)}" ${n}곳을 찾아 카드에서 뺐습니다.</p>` : '<p class="good">노출하면 안 되는 이름 없음</p>'}<div class="cards">${cards.map((k, i) => `<div class="${k[0]}"><small>${k[1]}</small><b>${k[2]}</b><em>${i + 1}/9</em></div>`).join('')}</div>`; },
+  on(e, s) { if (e.type !== 'input') return; const t = e.target, i = t.id; if (i === 'ct') s.t = t.value; else if (i === 'cx') s.ban = t.value; else if (i[1] === 'a') s.a[+i[2]] = t.value; else if (i[1] === 'b') s.b[+i[2]] = t.value; live(this, s); } };
+
+/* 9. 리더 회의 */
+DEMOS.lead = { tab: '리더 회의 안건', title: '리더 회의 안건 정리', sub: '광고주별 상태를 정해진 기준으로 판정하고, 리더가 결정할 안건만 따로 뽑습니다. 달성률을 움직여 보세요.',
+  cl: ['가 보험','나 커머스','다 교육','라 가전','마 앱 서비스'],
+  init() { return { p: [102, 91, 97, 74, 98], w: new Set([2]) }; },
+  st(s, i) { return s.p[i] < 80 ? 2 : s.p[i] < 95 || s.w.has(i) ? 1 : 0; },
+  view(s) { return frame({ ...this, inName: '입력 : 목표 달성률과 특이 사항 (샘플)' }, `<div class="ctl">${this.cl.map((x, i) => `<div class="clt">${range('p' + i, x, s.p[i], 50, 130, 1, '%')}<label class="ck"><input type="checkbox" id="w${i}" ${s.w.has(i) ? 'checked' : ''}>광고주 불만 접수</label></div>`).join('')}</div>`, `<div id="live">${this.live(s)}</div>`); },
+  live(s) {
+    const N = ['정상', '주의', '위험'], X = this.cl.map((n, i) => ({ n, i, k: this.st(s, i), p: s.p[i], w: s.w.has(i) })).sort((a, b) => b.k - a.k || a.p - b.p), D = X.filter(x => x.k);
+    const q = x => x.k === 2 ? [`목표를 ${100 - x.p}%p 밑도는 상황, 운영안을 바꿀 것인가`, '예산을 성과 매체로 재배분', '광고주와 목표 재협의', `예산 재배분 먼저, 2주 뒤에도 80%를 못 넘으면 목표 재협의${x.w ? '. 불만이 접수됐으니 리더가 미팅에 동석' : ''}`] : x.w ? ['접수된 불만에 리더가 직접 대응할 것인가', '리더 동석 미팅', '담당 팀장이 대응하고 결과 보고', '리더 동석 미팅. 이탈로 번지기 전에 원인 확인'] : [`목표까지 ${100 - x.p}%p 부족, 추가 지원이 필요한가`, '소재 제작 인력 1주 지원', '현재 인력으로 유지', '소재 지원 후 다음 주 회의에서 재확인'];
+    return `<div class="sig">${X.map(x => `<div class="s${x.k}"><strong>${x.n}</strong><b>${x.p}%</b><span>${N[x.k]}</span></div>`).join('')}</div><p class="note">95% 이상 정상, 80~95% 또는 불만 접수 시 주의, 80% 미만 위험</p>
+    <h4>${D.length ? `리더가 결정할 안건 ${D.length}건` : '결정할 안건 없음'}</h4>${D.length ? D.map(x => { const a = q(x); return `<div class="paper ag"><p><b>${x.n} : ${a[0]}</b></p><p>1안 ${a[1]}<br>2안 ${a[2]}</p><p class="rec"><b>권고</b> ${a[3]}</p></div>`; }).join('') : '<p class="good">모든 광고주가 정상입니다. 공유 사항만 확인하고 회의를 마칩니다.</p>'}`; },
+  on(e, s) { if (e.type !== 'input') return; const t = e.target, i = +t.id.slice(1); if (t.type === 'range') { s.p[i] = +t.value; showOut(t); } else t.checked ? s.w.add(i) : s.w.delete(i); live(this, s); } };
+
+/* 10. 계약 검토 */
+DEMOS.contract = { tab: '계약 검토', title: '계약 검토 요청', sub: '계약서에서 확인이 필요한 조항을 찾아 담당자별로 나누고, 검토 요청 메일까지 씁니다.',
+  cls: [['제3조 업무 범위','을은 검색 광고와 배너 광고의 운영을 맡는다.'],['제5조 대금 지급','갑은 정산서를 받은 날부터 90일 이내에 대금을 지급한다.','정산','지급 기한 90일. 자금 일정과 맞는지, 하도급 거래라면 법정 지급 기한 60일을 넘는지 확인'],['제7조 재위탁','을은 갑의 서면 동의 없이 업무를 재위탁할 수 없다.','하도급','소재 제작을 외부에 맡길 경우 사전 동의 절차 필요'],['제9조 손해배상','을은 업무와 관련해 발생한 모든 손해를 배상한다.','일반 조항','배상 한도가 없음. 한도 설정이 가능한지 확인'],['제10조 계약 기간','만료 1개월 전까지 서면 통지가 없으면 1년 연장한다.','일반 조항','자동 연장 조항. 통지 기한 관리 필요'],['제12조 결과물 권리','제작물의 모든 권리는 제작과 동시에 갑에게 귀속한다.','일반 조항','채택되지 않은 시안까지 포함되는지 불명확']],
+  who: { '일반 조항': '법무 담당', '하도급': '하도급 담당', '정산': '재무 담당' },
+  init() { const d = new Date(); d.setDate(d.getDate() + 5); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); return { run: 0, on: new Set([1, 2, 3, 4, 5]), due: iso(d) }; },
+  view(s) {
+    const left = `<div class="paper doc2">${this.cls.map((c, i) => `<p class="${s.run && c[2] ? (s.on.has(i) ? 'risk' : 'off') : ''}"><b>${c[0]}</b><br>${c[1]}</p>`).join('')}</div>`;
+    if (!s.run) return frame({ ...this, inName: '입력 : 광고 대행 계약서 (샘플)' }, left, '<h4>확인이 필요한 조항을 찾아볼까요?</h4><p>계약서에 적힌 내용만 다룹니다. 없는 내용을 더하거나 조항을 직접 고치지 않습니다.</p><button class="btn" data-a="run">계약서 검토하기</button>');
+    const R = this.cls.map((c, i) => [c, i]).filter(x => x[0][2]), G = Object.keys(this.who).map(k => [k, R.filter(([c, i]) => c[2] === k && s.on.has(i))]).filter(g => g[1].length), d = new Date(s.due + 'T00:00');
+    return frame({ ...this, inName: '입력 : 광고 대행 계약서 (샘플)' }, left, `<h4>확인할 조항 ${R.length}건</h4><div class="facts tight">${R.map(([c, i]) => `<label><input type="checkbox" id="k${i}" data-k="${i}" ${s.on.has(i) ? 'checked' : ''}><span><strong>${c[0]} <i class="tag">${this.who[c[2]]}</i></strong><small>${c[3]}</small></span></label>`).join('')}</div><label class="fld">희망 회신일<input type="date" id="cd" value="${s.due}"></label>
+    <h4>검토 요청 메일 초안</h4>${G.length ? `<div class="paper mail"><p><b>제목 : [검토 요청] 광고 대행 계약서 확인 요청</b></p><p>안녕하세요. 신규 광고 대행 계약서 검토를 요청드립니다.</p>${G.map(([k, a]) => `<p><b>${this.who[k]}</b></p><ul>${a.map(([c]) => `<li>${c[0]} : ${c[3]}</li>`).join('')}</ul>`).join('')}<p>${isNaN(d) ? '회신일을 정해 주세요.' : md(d) + '까지 회신 부탁드립니다.'}</p></div><p class="note">발송은 담당자가 내용을 확인한 뒤 직접 합니다.</p>` : '<p class="bad">요청할 조항을 1건 이상 골라 주세요.</p>'}`);
+  },
+  on(e, s) {
+    if (e.type === 'change' && e.target.dataset.k) { const i = +e.target.dataset.k; e.target.checked ? s.on.add(i) : s.on.delete(i); return 'k' + i; }
+    if (e.type === 'change' && e.target.id === 'cd') { s.due = e.target.value; return 'cd'; }
+    if (e.type === 'click' && e.target.closest('[data-a=run]')) { s.run = 1; return 1; }
+  } };
+
+const GROUPS = [['세일즈', ['bid', 'proposal', 'rfp', 'deck', 'card']], ['조직 운영', ['lead', 'chat', 'comment', 'contract', 'invoice']]];
+const KEYS = GROUPS.flatMap(g => g[1]), ST = {};
+let cur = 'bid';
 function paint(focus) {
-  $('#tabs').innerHTML = KEYS.map(k => `<button role="tab" id="tab-${k}" aria-controls="stage" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}" data-k="${k}">${DEMOS[k].tab}</button>`).join('');
+  $('#tabs').innerHTML = GROUPS.map(g => `<div role="presentation"><span>${g[0]}</span><div role="presentation">${g[1].map(k => `<button role="tab" id="tab-${k}" aria-controls="stage" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}" data-k="${k}">${DEMOS[k].tab}</button>`).join('')}</div></div>`).join('');
   const s = ST[cur] ||= DEMOS[cur].init(), c0 = $('.chat')?.scrollTop;
   $('#stage').innerHTML = DEMOS[cur].view(s); $('#stage').setAttribute('aria-labelledby', 'tab-' + cur);
   if (c0 && $('.chat')) $('.chat').scrollTop = c0;
@@ -191,5 +281,5 @@ function openDemo(k, go) { cur = k; paint(); if (go) { $('#demo').scrollIntoView
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { openDemo(b.dataset.k); $('#tab-' + cur).focus({ preventScroll: true }); } };
 $('#tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { openDemo(KEYS[(KEYS.indexOf(cur) + d + KEYS.length) % KEYS.length]); $('#tab-' + cur).focus(); } };
 for (const t of ['click', 'change', 'input']) $('#stage').addEventListener(t, e => { const f = DEMOS[cur].on(e, ST[cur]); if (f) { paint(f); if (f === 1 && innerWidth < 860) $('.out').scrollIntoView({ block: 'start' }); } });
-if (KEYS.includes(location.hash.slice(1))) cur = location.hash.slice(1); else cur = 'proposal';
+if (KEYS.includes(location.hash.slice(1))) cur = location.hash.slice(1);
 paint();
