@@ -1,8 +1,8 @@
 @font-face{font-family:'Gmarket Sans';src:url(GmarketSansMedium.otf) format('opentype');font-weight:400;font-display:swap}
 @font-face{font-family:'Gmarket Sans';src:url(GmarketSansBold.otf) format('opentype');font-weight:700;font-display:swap}
-:root{color-scheme:light;--paper:#f5f3ec;--white:#fffdf8;--ink:#243333;--deep:#1b2828;--soft:#56615d;--line:#d6d6c9;--acc:#6343eb;--tint:#f2ddd3;--sand:#e9e4da}
+:root{--body:'Gmarket Sans','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color-scheme:light;--paper:#f5f3ec;--white:#fffdf8;--ink:#243333;--deep:#1b2828;--soft:#56615d;--line:#d6d6c9;--acc:#6343eb;--tint:#f2ddd3;--sand:#e9e4da}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 'Gmarket Sans','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--body);font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}h1,h2,h3,h4,strong,b,dt{font-weight:700}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}a{color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}#stage:focus{outline:0}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--white);padding:10px 16px;z-index:9}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
