@@ -1,80 +1,62 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>김정훈의 AI 업무 스킬 35종</title>
-<meta name="description" content="광고대행사 기획팀을 운영하며 만든 AI 업무 스킬 35종. 체험 데모 10개를 가상 데이터로 직접 실행해 볼 수 있습니다.">
-<meta name="theme-color" content="#243333">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="GmarketSansMedium.otf" as="font" type="font/otf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>김정훈 | AI 업무 포트폴리오</title>
+<meta name="description" content="마케팅 전략가 김정훈의 AI 업무 포트폴리오. 입찰 대시보드, GEO 진단, 카드뉴스와 영상 등 실제 작업물을 보고 12개 업무를 직접 체험해 보세요.">
+<meta name="theme-color" content="#fafaff">
+<link rel="icon" href="favicon.svg?v=3">
+<link rel="preload" href="GmarketSansBold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="studio.css?v=3">
 </head>
 <body>
-<a class="skip" href="#demo">체험 데모로 건너뛰기</a>
-<header class="top band">
-  <a class="name" href="#">김정훈의 AI 업무 스킬</a>
-  <nav aria-label="주요 메뉴"><a href="#demo">체험</a><a href="#library">스킬 목록</a><a href="#anatomy">만드는 방법</a><a href="#system">도구와 기준</a><a href="https://zepry007-gif.github.io/junghoon-portfolio/">포트폴리오</a></nav>
+<a class="skip" href="#gallery">작업물로 건너뛰기</a>
+<header class="mast pad">
+<a class="brand" href="#"><img width="35" height="35" src="favicon.svg?v=3" alt="">김정훈 <span>AI WORKS</span></a>
+<nav aria-label="주요 메뉴"><a href="#gallery">작업물</a><a href="#demo">업무 체험</a><a href="#system">도입 전후</a><a href="#library">스킬 35종</a></nav>
+<a class="external" href="https://zepry007-gif.github.io/junghoon-portfolio/">마케팅 포트폴리오 <i data-icon="external"></i></a>
 </header>
 <main>
-<section class="hero band">
-  <div class="hero-text">
-    <h1>팀 기준을 절차로 저장한<br>AI 업무 스킬 35종</h1>
-    <p>광고대행사에서 제안, 보고, 정산을 맡으며 직접 만들고 팀과 부서에 전파한 업무 절차서입니다. 누가 맡아도 같은 순서로 일하고, 결정은 사람이 합니다.</p>
-    <a class="btn" href="#demo">데모 10개 실행해 보기</a>
-  </div>
-  <div class="wall" id="wall" aria-label="스킬 35종. 누르면 목록에서 설명을 볼 수 있습니다."></div>
+<section class="splash pad">
+<div class="blurb">
+<div class="eyebrow"><span></span> AI WORKFLOW PORTFOLIO</div>
+<h1>19년의 실무 경험을<br><em>AI가 일하는 방식</em>으로<br>만들었습니다.</h1>
+<p>영업 기회를 찾고 제안서를 쓰는 일부터 팀 보고와 정산까지. <br>마케팅 전략가 김정훈이 직접 설계한 AI 업무와 결과물입니다.</p>
+<div class="commands"><a href="#gallery" class="btn">작업물 보기 <i data-icon="down"></i></a><a href="#demo" class="secondary"><i data-icon="play"></i> 직접 체험하기</a></div>
+</div>
+<div class="featured" aria-label="대표 작업물">
+<div id="preview"></div>
+<div class="carousel"><button id="prev" aria-label="이전 작업물"><i data-icon="left"></i></button><div id="dots"></div><button id="next" aria-label="다음 작업물"><i data-icon="right"></i></button></div>
+</div>
 </section>
-
-<section class="demo band" id="demo">
-  <div class="head"><h2>직접 해보는 데모 10개</h2><p>실제 업무 절차와 출력 형식을 가상 데이터로 재현했습니다. 회사명, 금액, 대화는 모두 샘플입니다. 값을 바꾸면 결과가 바로 다시 계산됩니다.</p></div>
-  <div class="tabs" role="tablist" aria-label="체험할 스킬" id="tabs"></div>
-  <div class="stage" id="stage" role="tabpanel" tabindex="-1"></div>
+<section id="gallery" class="pad space">
+<div class="sectionline"><div><div class="eyebrow">OUTPUT GALLERY</div><h2>작업물 갤러리</h2></div>
+<div id="filters" class="pills" role="group" aria-label="작업물 분류"></div></div>
+<div id="grid"></div><button id="expand" class="secondary"></button>
 </section>
-
-<section class="library band" id="library">
-  <div class="head"><h2>스킬 목록</h2><p>스킬을 누르면 쓰는 상황, 입력, 출력, 금지 사항이 열립니다. 광고주명과 거래처명은 뺐습니다.</p></div>
-  <div class="tools"><div class="chips" id="chips" role="group" aria-label="업무 영역"></div><label class="find"><span class="sr">스킬 검색</span><input id="q" type="search" placeholder="예 : 정산, 계약서, 회의" autocomplete="off"></label></div>
-  <p class="count" id="count" aria-live="polite"></p>
-  <div class="list" id="list"></div>
+<section id="demo" class="pad space">
+<div class="eyebrow">INTERACTIVE WORKSPACE</div><h2>업무 체험 12가지</h2>
+<p class="detail">브라우저에서 샘플과 미리 정한 규칙으로 업무 과정을 재현합니다. 입력값은 외부로 전송하지 않습니다.</p>
+<div class="tabs" role="tablist" aria-label="체험할 업무" id="tabs"></div>
+<div class="stage" id="stage" role="tabpanel" tabindex="-1"></div>
+<div class="actions"><button id="resetDemo"><i data-icon="reset"></i>처음부터 다시</button><button id="saveDemo"><i data-icon="save"></i>현재 결과 저장</button></div>
 </section>
-
-<section class="anatomy band" id="anatomy">
-  <div class="head"><h2>스킬 하나에 들어가는 네 가지</h2><p>RFP 제출서류 점검 스킬의 실제 내용을 줄여 옮겼습니다. 말로 가르치던 기준을 이 형식으로 적어 두면, AI도 팀원도 같은 문서를 보고 일합니다.</p></div>
-  <div class="split">
-    <ol class="parts" id="parts"></ol>
-    <pre class="doc" id="doc" tabindex="0" aria-label="스킬 원문 일부"></pre>
-  </div>
+<section id="system" class="pad space">
+<div id="anatomy" class="eyebrow">BEFORE &amp; AFTER</div><h2>팀의 일하는 방식이 어떻게 달라졌을까요?</h2>
+<p class="detail">반복되는 비교와 정리를 AI에 맡기고, 팀이 직접 결정할 지점을 정했습니다.</p>
+<div id="changes"></div>
 </section>
-
-<section class="system band" id="system">
-  <div class="head"><h2>스킬과 함께 운영하는 도구와 기준</h2></div>
-  <div class="split">
-    <div>
-      <h3>도구</h3>
-      <dl class="rows">
-        <div><dt>영업 파이프라인 대시보드</dt><dd>매일 아침 입찰 공고를 모으고, 업무 범위에 맞는지 3단계로 판정. 공고 52건을 모아 19건 선별.</dd></div>
-        <div><dt>제안서 AI 프로세스</dt><dd>유형 확정부터 검수까지 8단계. 2026년 8월 이후 제안 13건에 적용.</dd></div>
-        <div><dt>GEO 진단</dt><dd>AI 검색에서 브랜드가 어떻게 설명되는지 7개 항목으로 진단하는 컨설팅 상품.</dd></div>
-        <div><dt>소재 리포트 생성기</dt><dd>설계를 마치고 적용을 준비하는 단계.</dd></div>
-      </dl>
-      <a class="link" href="https://zepry007-gif.github.io/junghoon-portfolio/#ai">포트폴리오에서 실제 사례 보기</a>
-    </div>
-    <div>
-      <h3>모든 스킬에 넣은 품질 기준 6가지</h3>
-      <dl class="rows two">
-        <div><dt>숫자</dt><dd>없는 숫자는 쓰지 않고 자리표시자로 남김</dd></div>
-        <div><dt>출처</dt><dd>직접 열어 확인하고, 추정으로 채우지 않음</dd></div>
-        <div><dt>교차검증</dt><dd>코멘트 수치를 데이터 원본과 대조</dd></div>
-        <div><dt>날짜</dt><dd>실제 조회한 시점을 기준으로 기록</dd></div>
-        <div><dt>승인</dt><dd>방향 확정, 발송, 상신은 사람이 결정</dd></div>
-        <div><dt>문체</dt><dd>점검표로 번역투와 상투어 검수</dd></div>
-      </dl>
-    </div>
-  </div>
+<section class="library pad space" id="library">
+<div class="eyebrow">SKILL LIBRARY</div><h2>AI 업무 스킬 35종</h2>
+<p class="detail">업무를 펼치면 입력 자료와 검토 기준, 결과 예시를 볼 수 있습니다.</p>
+<div class="tools"><div class="pills" id="chips" role="group" aria-label="업무 영역"></div><label class="find"><span class="sr">스킬 검색</span><input id="q" type="search" placeholder="스킬 검색" autocomplete="off"></label></div>
+<div id="count" aria-live="polite"></div><div class="list" id="list"></div><button id="moreSkills" class="secondary"></button>
 </section>
 </main>
-<footer class="band"><p><strong>김정훈</strong> 세일즈와 조직 운영을 맡아 온 19년차 마케팅 전략가</p><p><a href="https://zepry007-gif.github.io/junghoon-portfolio/">포트폴리오</a> <a href="FONT-LICENSE.txt">글꼴 라이선스</a> <a href="#">맨 위로</a></p></footer>
-<script src="skills.js?v=2"></script>
-<script src="demos.js?v=2"></script>
-</body>
-</html>
+<footer class="pad"><a class="brand" href="#"><img width="30" height="30" src="favicon.svg?v=3" alt="">김정훈 <span>AI WORKS</span></a><a href="mailto:zepry007@gmail.com">zepry007@gmail.com</a><a href="FONT-LICENSE.txt">글꼴 라이선스</a><a href="#">맨 위로 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="vtitle"><div class="vtop"><div><small id="kind"></small><h2 id="vtitle"></h2></div><button id="copyLink">링크 복사</button><button id="closeView" aria-label="닫기" autofocus><i data-icon="close"></i></button></div>
+<div id="canvas"></div><div class="vbar"><button id="back" aria-label="이전 장"><i data-icon="left"></i></button><span id="pager" aria-live="polite"></span><button id="forward" aria-label="다음 장"><i data-icon="right"></i></button></div>
+<div class="vfoot"><p id="story"></p><div id="links"></div></div></dialog>
+<script src="skills.js?v=3"></script><script src="evidence.js?v=3"></script><script src="demos.js?v=3"></script><script src="studio.js?v=3"></script><script src="library.js?v=3"></script>
+<script src="export.js?v=3"></script>
+</body></html>

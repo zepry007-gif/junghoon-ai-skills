@@ -39,32 +39,3 @@ const SKILLS = [
 ];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-{
-  let cat = -1, open = 2;
-  const n = i => SKILLS.filter(s => s[1] === i).length;
-  $('#wall').innerHTML = CATS.map((c, i) => `<div class="wrow"><span>${c}</span><div>${SKILLS.map((s, k) => s[1] === i ? `<button class="t c${i}${s[7] ? ' live' : ''}" data-k="${k}">${s[0]}</button>` : '').join('')}</div></div>`).join('');
-  $('#chips').innerHTML = [['전체', SKILLS.length], ...CATS.map((c, i) => [c, n(i)])].map(([c, m], i) => `<button data-c="${i - 1}" aria-pressed="${i === 0}">${c} <b>${m}</b></button>`).join('');
-  const draw = () => {
-    const q = $('#q').value.trim();
-    const hit = SKILLS.map((s, k) => [s, k]).filter(([s]) => (cat < 0 || s[1] === cat) && (!q || q.split(/\s+/).every(w => s.slice(0, 7).join(' ').includes(w) || CATS[s[1]].includes(w))));
-    $('#count').textContent = hit.length ? `${hit.length}종` : '맞는 스킬이 없습니다. 다른 단어로 찾아보세요.';
-    $('#list').innerHTML = hit.map(([s, k]) => `<article id="s${k}" class="${k === open ? 'open' : ''}"><h3><button aria-expanded="${k === open}" data-k="${k}"><span class="sn">${s[0]}${s[7] ? "<i>체험</i>" : ""}</span><span class="sd">${s[2]}</span><span class="sc">${CATS[s[1]]}</span></button></h3><div class="more"${k === open ? '' : ' hidden'}><dl>${['쓰는 상황','입력','출력','금지 사항'].map((l, i) => `<div><dt>${l}</dt><dd>${s[3 + i]}</dd></div>`).join('')}</dl>${s[7] ? `<button class="btn small" data-demo="${s[7]}">체험해 보기</button>` : ''}</div></article>`).join('');
-  };
-  $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = +b.dataset.c; $$('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
-  $('#q').oninput = draw;
-  $('#list').onclick = e => { const d = e.target.closest('[data-demo]'); if (d) { openDemo(d.dataset.demo, true); return; } const b = e.target.closest('h3 button'); if (!b) return; const k = +b.dataset.k; open = open === k ? -1 : k; draw(); $(`#s${k} h3 button`).focus({preventScroll: true}); };
-  $('#wall').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = -1; $('#q').value = ''; $$('#chips button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0)); open = +b.dataset.k; draw(); $(`#s${open}`).scrollIntoView({block: 'center'}); $(`#s${open} h3 button`).focus({preventScroll: true}); };
-  draw();
-  const P = [
-    ['쓰는 상황', '언제 이 절차를 꺼내야 하는지 적습니다. 팀원이 고민하지 않아도 됩니다.', '- 공고문, 제안요청서가 처음 들어왔을 때\n  (가장 먼저 실행)\n- 목차를 짜기 전, 제출 D-3, D-1,\n  제출 당일 아침'],
-    ['입력', '무엇을 읽고 시작하는지 정합니다. 읽지 않은 자료로 답하지 않습니다.', '- 공고문과 제안요청서를 직접 읽고\n  문서명, 쪽, 항목 번호를 붙인다'],
-    ['출력', '결과의 형식을 고정합니다. 누가 실행해도 같은 표가 나옵니다.', '- 일정, 자격요건, 제출서류, 과업, 형식,\n  가격, 실적 증빙 7개 표\n- 지금 바로 챙겨야 할 것 3가지'],
-    ['금지 사항', '실수했던 일을 규칙으로 남깁니다. 같은 실수가 다음 담당자에게 넘어가지 않습니다.', '- 기억이나 추정으로 답하지 않는다\n- 확정되지 않은 것은 확정형으로\n  쓰지 않는다. 모르는 값은 [확인]으로 둔다']];
-  let on = 3;
-  const part = () => {
-    $('#parts').innerHTML = P.map((p, i) => `<li><button data-i="${i}" aria-pressed="${i === on}"><strong>${p[0]}</strong><span>${p[1]}</span></button></li>`).join('');
-    $('#doc').innerHTML = '<b># RFP 제출서류, 과업 준비</b>\n\n서류 하나, 날인 하나, 숫자 하나가 틀리면\n접수 불가나 감점이다.\n\n' + P.map((p, i) => `<span class="${i === on ? 'hit' : ''}"><b>## ${p[0]}</b>\n${p[2]}</span>`).join('\n');
-  };
-  $('#parts').onclick = e => { const b = e.target.closest('button'); if (b) { on = +b.dataset.i; part(); $$('#parts button')[on].focus(); } };
-  part();
-}
