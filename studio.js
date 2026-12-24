@@ -7,13 +7,12 @@ const paths={
 };
 const icon=n=>`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9"><path d="${paths[n]}"/></svg>`;
 $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const imageSet={social:[1,3,5],mz:[1,3,5],trend:[1,5,3],weekly:[3,5,1],search:[1,3,7],brand:[1,3,4],reel:[7,1,3]};
+const imageSet={social:[1,3,5],mz:[1,3,5],trend:[1,5,3],weekly:[3,5,1],search:[1,3,7],brand:[1,3,4]};
 const projects=[
  ['social','MZ 마케팅 사례 카드뉴스','콘텐츠','제작 이미지','브랜드에 내 이름을 찾는 순간부터 팬들의 자발적인 참여까지. 세 사례를 9장으로 엮었습니다.','card',9],
  ['geo','AI 검색 브랜드 진단','분석','실측 자료 재구성','2026.09.01 아웃도어 브랜드 진단 보고서에서 발췌했습니다. 질문을 던진 당시의 관측값으로, 현재 순위나 사업 성과를 뜻하지 않습니다.','geo',3],
  ['brief','주간 세일즈 브리핑','기획','원문 발췌','2026.12.07 발행본입니다. 한 주간의 매체 소식을 영업 미팅에서 꺼낼 질문으로 바꿨습니다. 당시 공지 기준입니다.','lead',4],
  ['pipeline','입찰공고 통합 트래커','분석','실제 집계 재구성','2026.10.14~12.10 트래커 13개 시점의 행 수를 옮겼습니다. 시점마다 수집 범위가 달라질 수 있으며 수주 건수나 누적 실적과는 다릅니다.','bid',2],
- ['reel','카드뉴스를 10초 릴스로','콘텐츠','제작 영상','같은 원고로 만든 모션, 오브젝트 모션, 기본 전환 버전입니다. 무음으로 재생됩니다.','card',3],
  ['pitch','공기청정기 렌탈 제안서','기획','가상 프로젝트','제안서 준비 체험의 선택지를 바탕으로 만든 예시 장표입니다. 상담 신청을 단순화했을 때 계약까지 이어지는지 확인하는 안입니다.','proposal',4],
  ['search','마케터를 깨운 한 주','콘텐츠','제작 이미지','AI 검색과 인스타그램의 변화, 광고 검수 이슈를 실무에서 점검할 세 가지 질문으로 정리했습니다.','card',9],
  ['check','캠페인 성과 검증표','분석','가상 프로젝트','개별 소재와 채널 전체를 구분해야 다음 예산을 결정할 수 있습니다. 실제 검증 절차를 예시 수치로 재현했습니다.','comment',2],
@@ -47,7 +46,7 @@ function dashboard(){
 }
 const album=(id,idx)=>`media/${id}${idx}.webp`;
 function thumb(id){
- if(imageSet[id])return `<div class="fan ${id}">${imageSet[id].map(n=>`<img loading="lazy" alt="" src="${album(id==='reel'?'social':id,n)}">`).join('')}${id==='reel'?`<span class="film">${icon('play')}</span>`:''}</div>`;
+ if(imageSet[id])return `<div class="fan ${id}">${imageSet[id].map(n=>`<img loading="lazy" alt="" src="${album(id,n)}">`).join('')}</div>`;
  const t={
  geo:`<div class="geoPoster"><small>GEO / AEO &nbsp; • &nbsp; 2026.09</small><b>AI 검색 브랜드 진단</b><div class="geoRow"><div class="ring"><strong>50.8<small>%</small></strong>브랜드 언급률</div><div>${platforms.slice(0,4).map(([k,v])=>`<span>${k}<em>${v}%</em></span><i style="--w:${v}%"></i>`).join('')}</div></div></div>`,
  brief:`<div class="paperStack"><article><small>MARKETING &nbsp; / &nbsp; DEC 07</small><b>Weekly<br>Briefing<span>.</span></b><i></i><strong>이번 주, 고객에게 물을 네 가지</strong></article></div>`,
@@ -60,14 +59,15 @@ function thumb(id){
  todo:`<div class="checkPoster"><small>CLIENT &nbsp; / &nbsp; FOLLOW-UP</small><b>메시지 18줄에서</b><strong>후속 업무 8건</strong><p>팀 결정 · 진행 · 고객 확인 · 정기 보고</p></div>`
  };return t[id];
 }
+const featuredWork=[['pipeline','입찰공고'],['social','카드뉴스'],['geo','GEO 진단']];
 let feature=0;
 function renderFeature(){
- const id=['pipeline','social','geo','reel'][feature],p=findProject(id);
+ const id=featuredWork[feature][0],p=findProject(id);
  $('#preview').innerHTML=feature?`<button class="showcase ${id}" data-open="${id}"><div class="art">${thumb(id)}</div><span>${p[1]} ${icon('external')}</span></button>`:dashboard();
- $('#dots').innerHTML=['입찰공고','카드뉴스','GEO 진단','릴스'].map((n,i)=>`<button aria-label="${n} 미리보기" data-index="${i}" aria-pressed="${feature===i}"></button>`).join('');
+ $('#dots').innerHTML=featuredWork.map(([,n],i)=>`<button aria-label="${n} 미리보기" data-index="${i}" aria-pressed="${feature===i}"></button>`).join('');
 }
-$('#prev').onclick=()=>{feature=(feature+3)%4;renderFeature()};
-$('#next').onclick=()=>{feature=(feature+1)%4;renderFeature()};
+$('#prev').onclick=()=>{feature=(feature+featuredWork.length-1)%featuredWork.length;renderFeature()};
+$('#next').onclick=()=>{feature=(feature+1)%featuredWork.length;renderFeature()};
 $('#dots').onclick=e=>{if(e.target.matches('button')){feature=+e.target.dataset.index;renderFeature();$('#dots button[aria-pressed=true]').focus({preventScroll:true})}};
 $('#preview').onchange=e=>{day=+e.target.value;renderFeature();$('#date').focus({preventScroll:true})};
 $('#preview').onclick=e=>{if(e.target.matches('[data-at]')){day=+e.target.dataset.at;renderFeature()}};
@@ -77,7 +77,7 @@ const filters=['전체','실제 작업','콘텐츠','기획','분석','운영'];
 $('#filters').innerHTML=filters.map(c=>`<button aria-pressed="${c===filter}">${c}</button>`).join('');
 function grid(){
  const match=projects.filter(p=>filter==='전체'||(filter==='실제 작업'?p[3]!=='가상 프로젝트':filter===p[2]));
- $('#grid').innerHTML=match.slice(0,expanded?match.length:6).map(([id,name,cat,type,story,key,n])=>`<button class="piece ${id}" data-open="${id}"><div class="art">${thumb(id)}<span class="format">${id==='reel'?'영상 3편':`${n}장`}</span></div><div class="meta">${cat}<span>·</span>${type}</div><h3>${name}${icon('external')}</h3></button>`).join('');
+ $('#grid').innerHTML=match.slice(0,expanded?match.length:6).map(([id,name,cat,type,story,key,n])=>`<button class="piece ${id}" data-open="${id}"><div class="art">${thumb(id)}<span class="format">${n}장</span></div><div class="meta">${cat}<span>·</span>${type}</div><h3>${name}${icon('external')}</h3></button>`).join('');
  $('#expand').hidden=match.length<=6;
  $('#expand').innerHTML=expanded?'접기 ↑':`작업물 ${match.length-6}개 더 보기 ${icon('plus')}`;
 }
@@ -112,20 +112,19 @@ let current,page=0;
 const alts={
  social:['MZ가 주목한 세 사례','사례 목차','이름을 찾는 과자','이름 캠페인의 판매 사례','팬이 주도한 조합','팬 반응과 제품화','지하철 개찰구 캠페인','참여를 유도하는 세 가지 방법','다음 호 예고'],
  brand:['두 줄 워드마크','원형 워드마크','필기체 로고','이니셜 로고'],
- reel:['모션 편집','오브젝트 모션','기본 전환'],
  search:['마케터를 깨운 한 주','세 가지 이슈','AI 검색','검색의 네 가지 신호','인스타그램','플랫폼 변화','AI 광고와 검수','실행할 세 가지','다음 주 키워드'],
  weekly:['주간 표지','세 가지 이슈','AI 검색','검색 점유율','라이브 광고','광고 유형 비교','프롬프트 관리','점검할 세 가지','다음 호 예고'],
  trend:['주간 표지','세 가지 이슈','SEO와 AI','검색 데이터','플랫폼 변화','플랫폼 정책 비교','한정 특가 표현','광고 점검 항목','다음 주 주제']
 };
 function display(){
  const [id,title,cat,type,story,key,n]=current;
- const video=id==='reel',photo=imageSet[id]&&!video;
+ const photo=imageSet[id];
  const desc=alts[id==='mz'?'social':id]?.[page]||'';
  $('#copyLink').textContent='링크 복사';
  $('#kind').textContent=cat+'   /   '+type;
  $('#vtitle').textContent=title;
- $('#canvas').className=video?'movie':photo?'photos':'reports '+id;
- $('#canvas').innerHTML=video?`<video controls playsinline muted preload="metadata" aria-label="${desc}" src="media/reel${page+1}.mp4"></video>`:photo?`<img alt="${title} ${page+1}장 · ${desc}" src="${album(id,page+1)}">`:report(id,page);
+ $('#canvas').className=photo?'photos':'reports '+id;
+ $('#canvas').innerHTML=photo?`<img alt="${title} ${page+1}장 · ${desc}" src="${album(id,page+1)}">`:report(id,page);
  $('#canvas').scrollTop=0;
  $('#pager').textContent=`${page+1} / ${n}  ${desc}`;
  $('#story').textContent=story;
@@ -158,7 +157,7 @@ window.addEventListener('hashchange',openLinkedWork);
 openLinkedWork();
 $('#back').onclick=()=>turn(-1);
 $('#forward').onclick=()=>turn(1);
-viewer.onkeydown=e=>{if(e.target.tagName!=='VIDEO'&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}};
+viewer.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}};
 let start;
 $('#canvas').ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
 $('#canvas').ontouchend=e=>{if(!start||!$('#canvas').classList.contains('photos'))return;const p=e.changedTouches[0],dx=p.clientX-start.clientX;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(p.clientY-start.clientY)*2)turn(dx<0?1:-1)};
